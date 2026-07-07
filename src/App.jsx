@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import axios from 'axios';
 import './App.css'
 
 function App() {
@@ -16,20 +17,22 @@ function App() {
       }
 
       const userMessage = { role: 'user', 'content': userInput };
-      setMessages(...prev, userMessage);
+      setMessages(prev => [...prev, userMessage]);
       setUserInput('');
-      const aiReply = response.data.content[0].text;
-      setMessages(prev => [...prev, { role: 'assistant', content: aiReply }]);
       setIsLoading(true);
-
-
+        
       const response = await axios.post('https://api.anthropic.com/v1/messages', {
         model: 'claude-sonnet-4-6',
         max_tokens: 1000,
         system: 'You are DevHelper, an expert coding assistant...',
         messages: messages
       });
+
+      const aiReply = response.data.content[0].text;
+      setMessages(prev => [...prev, { role: 'assistant', content: aiReply }]);
       setIsLoading(false);
+
+
     } catch (err) {
       setErrorMessage("Something went wrong, try again");
       console.error(err);
@@ -63,7 +66,7 @@ function App() {
           rows={3}
         />
         <button
-          onClick={() => handleInput}
+          onClick={handleInput}
           className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold transition-colors self-end"
         >
           Send
